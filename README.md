@@ -1,19 +1,40 @@
 # codex
 
-A new Flutter project.
+A Flutter app for browsing codices.
 
-## Getting Started
+## Run On An Android Phone
 
-This project is a starting point for a Flutter application.
+1. Connect your phone with USB debugging enabled.
+2. Verify Flutter can see the phone:
 
-A few resources to get you started if this is your first Flutter project:
+	flutter devices
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+3. Get dependencies:
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+	flutter pub get
+
+4. Fastest way to run in debug mode:
+
+	flutter run -d <device_id>
+
+5. Or build and install a debug APK manually:
+
+	flutter build apk --debug
+	flutter install -d <device_id> --use-application-binary build/app/outputs/flutter-apk/app-debug.apk
+
+6. For a release APK:
+
+	flutter build apk --release
+
+Tip: If adb is not on PATH, use flutter install (as above) instead of adb install.
+
+## Build For Play Store
+
+Make sure signing keys are set up, then run:
+
+flutter build appbundle
+
+More info: https://docs.flutter.dev/deployment/android
 
 ## Random notes
 Main structure of this project is based on this article: https://medium.com/@ishanakilas8/flutter-searching-list-view-with-json-data-657b422aff6b
@@ -22,13 +43,3 @@ assets/search.json is generated from this jekyll repo: https://github.com/arnode
 Just run it, this generates code from the search.json file. Copy paste the output (_site/search.json) to assets/search.json
 
 Build apk: flutter build apk --split-per-abi
-
-### Building for play store
-Be sure the keys are set up correctly
-
-flutter build appbundle
-
-More info: https://docs.flutter.dev/deployment/android
-
-Note, last time I did the flutter build command, I got following warning: 
-You are applying Flutter's app_plugin_loader Gradle plugin imperatively using the apply script method, which is deprecated and will be removed in a future release. Migrate to applying Gradle plugins with the declarative plugins block: https://flutter.dev/go/flutter-gradle-plugin-apply
