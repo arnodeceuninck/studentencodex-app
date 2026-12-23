@@ -1,30 +1,44 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:codex/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('The menu ends with a link to the website', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2160);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    // Keeping the screen on is up to the phone; pretend that it worked.
+    tester.binding.defaultBinaryMessenger.setMockMessageHandler(
+      'dev.flutter.pigeon.wakelock_plus_platform_interface.WakelockPlusApi.toggle',
+      (_) async => const StandardMessageCodec().encodeMessage(<Object?>[null]),
+    );
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+    await tester.runAsync(() async {
+      await tester.pumpWidget(const MyApp());
+      await Future<void>.delayed(const Duration(seconds: 2));
+    });
     await tester.pump();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.menu));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    final website = find.text('codex.arnodece.com');
+    expect(website, findsOneWidget);
+    for (final book in ['Antwerpse Codex', 'Rodex Oud']) {
+      expect(tester.getCenter(find.text(book)).dy,
+          lessThan(tester.getCenter(website).dy));
+    }
+
+    // Choosing a codex still works
+    await tester.tap(find.text('Rodex Oud'));
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(seconds: 2)));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Aan de oevers van de Schelde'), findsOneWidget);
   });
 }

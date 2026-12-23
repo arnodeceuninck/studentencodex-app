@@ -3,6 +3,7 @@ import 'package:codex/data/data_model.dart';
 import 'package:codex/domain/repository.dart';
 import 'package:codex/presentation/components/loading_widget.dart';
 import 'package:codex/presentation/components/song_tile.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 class HomePage extends StatefulWidget {
@@ -69,25 +70,48 @@ class _HomePageState extends State<HomePage> {
 
   _buildDrawer() {
     return Drawer(
-      child: ListView.builder(
-        itemBuilder: (context, index) {
-          if (_isLoadingBooks) {
-            return const LoadingView();
-          } else {
-            final book = _books[index];
-            return ListTile(
-              title: Text(book.title),
-              selected: book.id == _selectedBookId,
+      child: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: ListView.builder(
+                itemBuilder: (context, index) {
+                  if (_isLoadingBooks) {
+                    return const LoadingView();
+                  } else {
+                    final book = _books[index];
+                    return ListTile(
+                      title: Text(book.title),
+                      selected: book.id == _selectedBookId,
+                      onTap: () {
+                        Navigator.pop(context);
+                        if (_selectedBookId != book.id) {
+                          fetchSongs(book.id);
+                        }
+                      },
+                    );
+                  }
+                },
+                itemCount: _books.length,
+              ),
+            ),
+            const Divider(),
+            // There is no iPhone app, so this is what to share with friends who have one.
+            ListTile(
+              leading: const Icon(Icons.language),
+              title: const Text('Website, ook voor iPhone'),
+              subtitle: const Text('codex.arnodece.com'),
               onTap: () {
                 Navigator.pop(context);
-                if (_selectedBookId != book.id) {
-                  fetchSongs(book.id);
-                }
+                launchUrl(
+                  Uri.parse('https://codex.arnodece.com/'),
+                  // in the real browser, where the page is easy to share
+                  mode: LaunchMode.externalApplication,
+                );
               },
-            );
-          }
-        },
-        itemCount: _books.length,
+            ),
+          ],
+        ),
       ),
     );
   }
