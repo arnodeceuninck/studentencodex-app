@@ -5,24 +5,38 @@ on:
     branches:
       - master
   workflow_dispatch:
-  
+
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v3
+      uses: actions/checkout@v4
+
+    - name: Set up Java
+      uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: 17
+
+    # gradle.properties points to Java on the Windows laptop
+    - name: Use the Java from the previous step
+      run: sed -i '/^org.gradle.java.home/d' android/gradle.properties
 
     - name: Set up Flutter
       uses: subosito/flutter-action@v2
       with:
         channel: stable
-        flutter-version: 3.19.0
+        flutter-version: 3.50.4
 
     - name: Install dependencies
       run: flutter pub get
 
+    - name: Test
+      run: flutter test
+
+    # Signed with a debug key here. Google Play only accepts it after signing with the upload key.
     - name: Build appbundle
       run: flutter build appbundle
 
