@@ -96,10 +96,9 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
             const Divider(),
-            // There is no iPhone app, so this is what to share with friends who have one.
             ListTile(
               leading: const Icon(Icons.language),
-              title: const Text('Website, ook voor iPhone'),
+              title: const Text('Website'),
               subtitle: const Text('codex.arnodece.com'),
               onTap: () {
                 Navigator.pop(context);
